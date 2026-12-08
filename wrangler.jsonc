@@ -1,0 +1,13 @@
+{
+  "name": "al-eman",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    { "binding": "SHOP", "id": "c7d9b7214caa4c20b9f342e71431c600" }
+  ]
+}
