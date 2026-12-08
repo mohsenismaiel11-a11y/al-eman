@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المتجر | Al Eman Brand</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-head">
+    <h1 id="title">المتجر</h1>
+    <p id="subtitle">كل المنتجات في مكان واحد</p>
+    <div class="search-box"><input type="search" id="q" placeholder="ابحث عن منتج..."></div>
+  </section>
+
+  <main class="container shop-layout">
+    <aside class="filters" id="filters">
+      <h3>الفلاتر</h3>
+      <div class="group" id="cat-group">
+        <label>القسم</label>
+        <div id="cat-checks"></div>
+      </div>
+      <div class="group">
+        <label>السعر</label>
+        <div class="price-row">
+          <input type="number" id="min" placeholder="من" min="0">
+          <span>-</span>
+          <input type="number" id="max" placeholder="إلى" min="0">
+        </div>
+      </div>
+      <button class="btn btn-outline btn-block" id="reset">مسح الفلاتر</button>
+    </aside>
+
+    <section>
+      <div class="toolbar">
+        <button class="btn btn-outline filter-toggle" id="filter-toggle">الفلاتر</button>
+        <span class="count-text" id="count"></span>
+        <select id="sort">
+          <option value="new">الأحدث</option>
+          <option value="price-asc">السعر: من الأقل للأعلى</option>
+          <option value="price-desc">السعر: من الأعلى للأقل</option>
+          <option value="discount">الأكثر خصمًا</option>
+        </select>
+      </div>
+      <div class="products" id="list"></div>
+      <div class="empty" id="empty" hidden><span class="big">🔍</span>مفيش منتجات مطابقة. جرّب تغيّر الفلاتر.</div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="config.js"></script>
+  <script src="products.js"></script>
+  <script src="store.js"></script>
+  <script src="layout.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>
