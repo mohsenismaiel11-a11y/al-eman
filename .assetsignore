@@ -1,0 +1,9 @@
+worker.js
+wrangler.jsonc
+package.json
+package-lock.json
+netlify.toml
+netlify
+node_modules
+.git
+.assetsignore
