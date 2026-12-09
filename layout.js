@@ -1,13 +1,17 @@
 // ===== الهيدر والفوتر (بيتحطوا تلقائي في كل الصفحات) + أزرار "أضف للسلة" و"المفضلة" =====
 (function () {
   const NAV = [
-       ['index.html', 'الرئيسية'], ['shop.html', 'المتجر'], ['shop.html?cat=handmade', 'هاند ميد'],
+    ['index.html', 'الرئيسية'], ['shop.html', 'المتجر'], ['shop.html?cat=handmade', 'هاند ميد'],
     ['shop.html?cat=gifts', 'الهدايا'], ['shop.html?cat=accessories', 'إكسسوارات'],
+    ['about.html', 'من نحن'], ['contact.html', 'تواصل معنا']
   ];
+  // تحويل الموقع لتطبيق
+  (function () { const s = document.createElement('script'); s.src = '/pwa.js'; document.head.appendChild(s); })();
   // أيقونة التبويب = اللوجو
   (function () { const i = document.createElement('link'); i.rel = 'icon'; i.href = BRAND.logo; document.head.appendChild(i); })();
 
-    const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase() + location.search.split('&')[0];
+  const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase() + location.search.split('&')[0];
+
   const header = document.getElementById('site-header');
   if (header) header.innerHTML = `
     <div class="topbar">${BRAND.tagline} · شحن لكل المحافظات</div>
