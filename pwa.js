@@ -1,11 +1,11 @@
 // ===== تحويل الموقع لتطبيق (PWA): بيتحمّل تلقائي من layout.js ومن admin.html =====
 (function () {
-  const isAdmin = /admin/i.test(location.pathname);
+  const isAdmin = /^\/admin(\/|\.html|$)/i.test(location.pathname);
   const head = document.head;
   const add = (tag, attrs) => { const el = document.createElement(tag); Object.assign(el, attrs); head.appendChild(el); };
   const meta = (name, content) => { const m = document.createElement('meta'); m.name = name; m.content = content; head.appendChild(m); };
 
-  add('link', { rel: 'manifest', href: isAdmin ? '/admin-manifest.json' : '/manifest.json' });
+  add('link', { rel: 'manifest', href: isAdmin ? '/admin/manifest.json' : '/manifest.json' });
   add('link', { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' });
   meta('theme-color', isAdmin ? '#880e4f' : '#d81b60');
   meta('mobile-web-app-capable', 'yes');
