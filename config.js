@@ -5,7 +5,7 @@ const BRAND = {
   tagline: 'منتجات هاند ميد وهدايا بلمسة خاصة',
   whatsapp: '201080970235',            // رقم الواتساب بصيغة دولية بدون + (مثال: 201012345678)
   phone: '01080970235',
-  facebook: 'https://facebook.com/',
+  facebook: 'https://www.facebook.com/share/19jNST1Vwu/',
   instagram: 'https://instagram.com/',
   logo: 'images/emy.png',            // ضع اللوجو هنا (png)
   currency: 'ج.م',
@@ -31,7 +31,7 @@ const REVIEWS = [
 // طرق الدفع (غيّر الأرقام هنا بس). id لازم يفضل cod / instapay / wallet
 const PAYMENTS = [
   { id: 'cod',      name: 'الدفع عند الاستلام', icon: '💵', note: 'بتدفع للمندوب لما الطلب يوصلك.' },
-  { id: 'instapay', name: 'InstaPay (تحويل فوري)', icon: '🏦', number: '01000000000', holder: 'اسم صاحب الحساب', note: 'حوّل المبلغ على رقم أو عنوان InstaPay ده.' },
-  { id: 'wallet',   name: 'محفظة إلكترونية (فودافون كاش وغيره)', icon: '📱', number: '01000000000', holder: 'اسم صاحب المحفظة', note: 'حوّل المبلغ على رقم المحفظة ده.' }
+  { id: 'instapay', name: 'InstaPay (تحويل فوري)', icon: '🏦', number: '01080970235', holder: 'اسم صاحب الحساب', note: 'حوّل المبلغ على رقم أو عنوان InstaPay ده.' },
+  { id: 'wallet',   name: 'محفظة إلكترونية (فودافون كاش وغيره)', icon: '📱', number: '01080970235', holder: 'اسم صاحب المحفظة', note: 'حوّل المبلغ على رقم المحفظة ده.' }
 ];
 function paymentOf(id) { return PAYMENTS.find(p => p.id === id) || PAYMENTS[0]; }
