@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>آراء العملاء | Al Eman Brand</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <section class="page-head"><h1>آراء عملائنا</h1><p>كلام عملائنا عننا 💗</p></section>
+
+  <main class="container section">
+    <div class="shots" id="shots"></div>
+
+    <h2 class="section-title" id="written-title" style="display:none">تعليقات العملاء</h2>
+    <div class="reviews" id="reviews"></div>
+
+    <form class="review-form" id="review-form">
+      <h3>شاركنا رأيك</h3>
+      <input type="text" name="name" placeholder="اسمك" maxlength="40" required>
+      <div class="star-pick" id="star-pick">
+        <input type="radio" name="stars" id="s5" value="5" checked><label for="s5">★</label>
+        <input type="radio" name="stars" id="s4" value="4"><label for="s4">★</label>
+        <input type="radio" name="stars" id="s3" value="3"><label for="s3">★</label>
+        <input type="radio" name="stars" id="s2" value="2"><label for="s2">★</label>
+        <input type="radio" name="stars" id="s1" value="1"><label for="s1">★</label>
+      </div>
+      <textarea name="text" placeholder="اكتب رأيك في المنتجات أو الخدمة..." maxlength="400" required></textarea>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <button class="btn" type="submit">إرسال الرأي</button>
+      <p id="review-msg" class="review-msg"></p>
+    </form>
+  </main>
+
+  <div id="site-footer"></div>
+  <div class="lightbox" id="lightbox"><img alt=""></div>
+
+  <script src="config.js"></script>
+  <script src="products.js"></script>
+  <script src="store.js"></script>
+  <script src="layout.js"></script>
+  <script src="reviews.js"></script>
+</body>
+</html>

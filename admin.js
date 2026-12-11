@@ -2,7 +2,7 @@
 const app = document.getElementById('app');
 const STATUSES = ['جديد', 'جاري التجهيز', 'تم الشحن', 'تم التسليم', 'ملغي'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const state = { pw: '', tab: 'dash', orders: [], products: [], reviews: [], editing: null, msg: null, openOrder: '', statusFilter: '' };
+const state = { pw: '', tab: 'dash', orders: [], products: [], reviews: [], shots: [], editing: null, msg: null, openOrder: '', statusFilter: '' };
 try { state.pw = sessionStorage.getItem('adminPw') || ''; } catch (e) {}
 
 async function api(method, path, body, raw) {
@@ -21,6 +21,7 @@ function flash(text, err) { state.msg = { text, err }; render(); setTimeout(() =
 async function loadAll() {
   const [o, p] = await Promise.all([api('GET', '/api/orders'), fetch('/api/products', { cache: 'no-store' }).then(r => r.json())]);
   state.orders = o.orders;
+  try { state.shots = (await fetch('/api/shots', { cache: 'no-store' }).then(r => r.json())).shots || []; } catch (e) { state.shots = []; }
   try { state.reviews = (await api('GET', '/api/reviews?all=1')).reviews; } catch (e) { state.reviews = []; }
   state.products = Array.isArray(p.products) ? p.products : PRODUCTS.map(x => ({ ...x }));   // أول مرة: منتجات products.js
 }
@@ -115,6 +116,27 @@ function reviewsView() {
     </tr>`).join('')}</tbody></table></div>`;
 }
 
+function shotsView() {
+  return `
+    <div class="toolbar">
+      <span class="count-text">${state.shots.length} سكرين (الحد 60)</span>
+    </div>
+    <p style="color:var(--muted)">ارفع سكرينات آراء العملاء من الواتساب. بتظهر في صفحة "آراء العملاء" بنفس الترتيب. <b>امسح الاسم أو الرقم من السكرين قبل ما ترفعه لو العميل مش عايز يظهر.</b></p>
+    <div style="margin:10px 0 16px"><input type="file" id="shot-file" accept="image/*" multiple><br><small id="shot-msg" style="color:var(--muted)">اختار صورة أو أكتر</small></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      ${state.shots.map((u, i) => `
+        <div style="width:120px;text-align:center">
+          <img src="${esc(u)}" alt="" style="width:120px;height:160px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">
+          <div style="margin-top:4px">
+            <button type="button" class="btn btn-outline" style="padding:2px 8px;font-size:12px" data-shot-up="${i}" ${i ? '' : 'disabled'}>▶</button>
+            <button type="button" class="btn btn-outline" style="padding:2px 8px;font-size:12px" data-shot-dn="${i}" ${i < state.shots.length - 1 ? '' : 'disabled'}>◀</button>
+            <button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:12px" data-shot-del="${i}">حذف</button>
+          </div>
+        </div>`).join('') || '<div class="empty">لسه مفيش سكرينات.</div>'}
+    </div>`;
+}
+async function saveShots() { const d = await api('PUT', '/api/shots', { shots: state.shots }); state.shots = d.shots; }
+
 function productsView() {
   if (state.editing) return productForm(state.editing);
   return `
@@ -174,7 +196,7 @@ function productForm(p) {
 
 function render() {
   if (!state.pw) return loginView();
-  const tabs = [['dash', 'الملخص'], ['orders', 'الطلبات'], ['products', 'المنتجات'], ['reviews', 'الآراء']];
+  const tabs = [['dash', 'الملخص'], ['orders', 'الطلبات'], ['products', 'المنتجات'], ['reviews', 'الآراء المكتوبة'], ['shots', 'سكرينات الآراء']];
   app.innerHTML = `
     <div class="admin-top"><div class="in">
       <img class="brand-logo" src="${BRAND.logo}" alt="" onerror="this.style.display='none'">
@@ -186,7 +208,7 @@ function render() {
       ${state.msg ? `<div class="admin-msg ${state.msg.err ? 'err' : ''}">${esc(state.msg.text)}</div>` : ''}
       <div class="admin-tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${t}${k === 'orders' && state.orders.some(o => o.status === 'جديد') ? ' •' : ''}${k === 'reviews' && state.reviews.some(r => !r.approved) ? ' •' : ''}</button>`).join('')}
         <button id="refresh">تحديث ↻</button></div>
-      ${state.tab === 'dash' ? dashView() : state.tab === 'orders' ? ordersView() : state.tab === 'reviews' ? reviewsView() : productsView()}
+      ${state.tab === 'dash' ? dashView() : state.tab === 'orders' ? ordersView() : state.tab === 'reviews' ? reviewsView() : state.tab === 'shots' ? shotsView() : productsView()}
     </div>`;
   bind();
 }
@@ -209,6 +231,24 @@ function bind() {
       state.orders.find(o => o.id === sel.dataset.status).status = sel.value;
       flash('تم تغيير حالة الطلب');
     } catch (e) { flash(e.message, true); }
+  });
+  if ($('shot-file')) $('shot-file').onchange = async e => {
+    const files = [...e.target.files]; let n = 0;
+    for (const f of files) {
+      if (state.shots.length >= 60) { $('shot-msg').textContent = 'الحد الأقصى 60 صورة'; break; }
+      $('shot-msg').textContent = 'جاري رفع ' + (n + 1) + ' من ' + files.length + '...';
+      try { const d = await api('POST', '/api/upload', await shrink(f, 1600), 'image/jpeg'); state.shots.push(d.url); n++; }
+      catch (x) { $('shot-msg').textContent = x.message; break; }
+    }
+    try { await saveShots(); flash('تم رفع ' + n + ' سكرين'); } catch (x) { flash(x.message, true); }
+  };
+  const moveShot = async (i, d) => { const j = i + d; if (j < 0 || j >= state.shots.length) return; [state.shots[i], state.shots[j]] = [state.shots[j], state.shots[i]]; try { await saveShots(); render(); } catch (x) { flash(x.message, true); } };
+  document.querySelectorAll('[data-shot-up]').forEach(b => b.onclick = () => moveShot(Number(b.dataset.shotUp), -1));
+  document.querySelectorAll('[data-shot-dn]').forEach(b => b.onclick = () => moveShot(Number(b.dataset.shotDn), 1));
+  document.querySelectorAll('[data-shot-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('حذف السكرين من الصفحة؟')) return;
+    state.shots.splice(Number(b.dataset.shotDel), 1);
+    try { await saveShots(); flash('تم الحذف'); } catch (x) { flash(x.message, true); }
   });
   document.querySelectorAll('[data-rev-ok]').forEach(b => b.onclick = async () => {
     try { await api('PATCH', '/api/reviews', { id: b.dataset.revOk, approved: b.dataset.val === '1' }); state.reviews.find(r => r.id === b.dataset.revOk).approved = b.dataset.val === '1'; flash(b.dataset.val === '1' ? 'تم نشر الرأي' : 'تم إخفاء الرأي'); } catch (e) { flash(e.message, true); }
@@ -282,14 +322,14 @@ function bind() {
 }
 
 // بيصغّر الصورة (أقصى 900px) وبيحوّلها JPEG علشان تبقى خفيفة
-function shrink(file) {
+function shrink(file, max = 900) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      const k = Math.min(1, 900 / Math.max(img.width, img.height));
+      const k = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(b => b ? resolve(b) : reject(new Error('تعذر معالجة الصورة')), 'image/jpeg', 0.82);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('تعذر معالجة الصورة')), 'image/jpeg', max > 900 ? 0.88 : 0.82);
       URL.revokeObjectURL(img.src);
     };
     img.onerror = () => reject(new Error('الملف مش صورة صالحة'));

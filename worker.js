@@ -249,6 +249,27 @@ async function reviewsApi(req, env, url) {
   return json({ ok: false, error: 'method' }, 405);
 }
 
+// ----- /api/shots: سكرينات آراء العملاء (صور من الواتساب بترفعها إنت) -----
+async function shotsApi(req, env) {
+  if (req.method === 'GET') {
+    const shots = (await env.SHOP.get('shots', 'json')) || [];
+    return json({ ok: true, shots });
+  }
+  const bad = await requireAdmin(req, env); if (bad) return bad;
+  if (req.method === 'PUT') {
+    try {
+      const b = await req.json();
+      const shots = (Array.isArray(b.shots) ? b.shots : [])
+        .map(x => str(x, 120)).filter(x => /^\/api\/image\/img-[a-z0-9]+$/.test(x)).slice(0, 60);
+      await env.SHOP.put('shots', JSON.stringify(shots));
+      return json({ ok: true, shots });
+    } catch (e) {
+      return json({ ok: false, error: e.message }, 400);
+    }
+  }
+  return json({ ok: false, error: 'method' }, 405);
+}
+
 // ----- هيدرز الأمان للصفحات -----
 function secure(res, url) {
   const r = new Response(res.body, res);
@@ -268,6 +289,7 @@ export default {
     try {
       if (url.pathname === '/api/products') return await productsApi(req, env);
       if (url.pathname === '/api/orders') return await ordersApi(req, env, url);
+      if (url.pathname === '/api/shots') return await shotsApi(req, env);
       if (url.pathname === '/api/reviews') return await reviewsApi(req, env, url);
       if (url.pathname === '/api/upload') return await uploadApi(req, env);
       if (url.pathname.startsWith('/api/image/')) return await imageApi(url, env);
