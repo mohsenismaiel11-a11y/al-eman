@@ -3,6 +3,7 @@
   const NAV = [
     ['index.html', 'الرئيسية'], ['shop.html', 'المتجر'], ['shop.html?cat=handmade', 'هاند ميد'],
     ['shop.html?cat=gifts', 'الهدايا'], ['shop.html?cat=accessories', 'إكسسوارات'],
+    ['shop.html?cat=home', 'أدوات منزلية'], ['shop.html?cat=appliances', 'أجهزة كهربائية'], ['shop.html?cat=cosmetics', 'مستحضرات تجميل'],
     ['about.html', 'من نحن'], ['contact.html', 'تواصل معنا']
   ];
   // تحويل الموقع لتطبيق

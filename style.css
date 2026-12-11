@@ -28,8 +28,8 @@ img { max-width: 100%; display: block; }
 .brand-ar { font-size: 24px; font-weight: 800; color: var(--main); }
 .brand-en { font-size: 11px; letter-spacing: 2px; color: var(--accent); }
 .foot-logo { height: 56px; width: auto; margin-bottom: 10px; background: #fff; border-radius: 12px; padding: 4px; }
-.main-nav { display: flex; gap: 6px; }
-.main-nav a { padding: 8px 12px; border-radius: 20px; font-size: 15px; transition: .2s; }
+.main-nav { display: flex; gap: 2px; flex-wrap: nowrap; }
+.main-nav a { padding: 8px 9px; border-radius: 20px; font-size: 14px; white-space: nowrap; transition: .2s; }
 .main-nav a:hover, .main-nav a.active { background: var(--main); color: #fff; }
 .icons { display: flex; gap: 8px; }
 .icon-btn { position: relative; font-size: 22px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1px solid var(--line); }
@@ -292,3 +292,10 @@ textarea { resize: vertical; min-height: 90px; }
 .review-card { background: #fff; border: 1px solid #f3d3df; border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(216,27,96,.06); }
 .review-card p { margin: 8px 0 10px; line-height: 1.8; }
 .review-stars { color: #f5a623; font-size: 1.1rem; letter-spacing: 2px; }
+
+/* قايمة الموبايل بتبدأ من 1080 عشان الأقسام كتير */
+@media (min-width: 801px) and (max-width: 1080px) {
+  .burger { display: block; }
+  .main-nav { display: none; position: absolute; top: 100%; right: 0; left: 0; background: #fff; flex-direction: column; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .main-nav.open { display: flex; }
+}
