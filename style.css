@@ -326,10 +326,12 @@ textarea { resize: vertical; min-height: 90px; }
 
 .feature i.wa-ic { display: block; } .feature i.wa-ic svg { display: block; margin: 0 auto 4px; }
 
-/* كروت التواصل: شكل فخم */
-.contact-card { padding: 32px 16px 28px; box-shadow: 0 4px 16px rgba(216,27,96,.07); }
-.contact-card i { margin-bottom: 6px; }
-.contact-card i svg { display: block; margin: 0 auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.22)); transition: transform .25s; }
-.contact-card:hover { box-shadow: 0 14px 30px rgba(216,27,96,.18); border-color: #d4af37; }
-.contact-card:hover i svg { transform: scale(1.12) rotate(-4deg); }
-.contact-card h4 { font-size: 18px; margin-top: 12px; }
+/* كروت التواصل: شكل فخم (بدون دواير ملونة) */
+.contact-card { position: relative; overflow: hidden; padding: 34px 16px 30px; background: linear-gradient(160deg, #fff 55%, #fff1f6); border: 1px solid #ecd9a8; border-radius: 22px; box-shadow: 0 4px 18px rgba(212,175,55,.12); transition: .35s; }
+.contact-card::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(212,175,55,.35); border-radius: 17px; pointer-events: none; transition: .35s; }
+.contact-card i { display: inline-flex; width: 76px; height: 76px; align-items: center; justify-content: center; border-radius: 50%; color: #b8860b; background: radial-gradient(circle at 30% 25%, #fffaf0, #fbeed0); box-shadow: inset 0 0 0 1.5px #d4af37, 0 6px 14px rgba(212,175,55,.25); transition: .35s; }
+.contact-card h4 { font-size: 19px; margin-top: 14px; letter-spacing: .3px; }
+.contact-card:hover { transform: translateY(-6px); background: linear-gradient(160deg, #e8588a, #ad1457); border-color: #d4af37; box-shadow: 0 16px 34px rgba(173,20,87,.35); }
+.contact-card:hover::before { border-color: rgba(255,225,150,.7); }
+.contact-card:hover i { color: #ad1457; background: #fff; box-shadow: 0 0 0 3px #d4af37, 0 8px 18px rgba(0,0,0,.25); transform: scale(1.06); }
+.contact-card:hover h4, .contact-card:hover span { color: #fff; }
