@@ -39,6 +39,7 @@ function cleanProduct(p) {
     category: p.category,
     emoji: str(p.emoji, 8),
     image: str(p.image, 300),
+    images: (Array.isArray(p.images) ? p.images : []).map(x => str(x, 300)).filter(Boolean).slice(0, 6),
     desc: str(p.desc, 800),
     featured: !!p.featured,
     bestseller: !!p.bestseller

@@ -12,7 +12,7 @@ whenProducts(function () {
   document.getElementById('crumb').innerHTML =
     `<a href="index.html">الرئيسية</a> / <a href="${cat.page}">${cat.name}</a> / ${p.name}`;
 
-  const images = [p.image, ...(p.images || [])].filter(Boolean);
+  const images = [...new Set([p.image, ...(p.images || [])].filter(Boolean))];
   const off = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   let qty = 1;
 

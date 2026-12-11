@@ -120,6 +120,9 @@ function productsView() {
         </tr>`).join('')}</tbody></table></div>` : `<div class="empty">مفيش منتجات. اضغط "منتج جديد".</div>`}`;
 }
 
+// كل صور المنتج (الرئيسية أولاً من غير تكرار)
+function gallery(p) { return [...new Set([p.image, ...(p.images || [])].filter(Boolean))]; }
+
 function productForm(p) {
   return `
     <form class="form-card" id="pform">
@@ -131,12 +134,17 @@ function productForm(p) {
         <div class="field"><label>السعر (${BRAND.currency})</label><input type="number" id="f-price" min="0" value="${p.price}"></div>
         <div class="field"><label>السعر قبل الخصم (اختياري)</label><input type="number" id="f-old" min="0" value="${p.oldPrice || ''}"></div>
         <div class="field full"><label>الوصف</label><textarea id="f-desc">${esc(p.desc)}</textarea></div>
-        <div class="field full"><label>صورة المنتج</label>
-          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-            ${p.image ? `<img class="img-preview" id="f-preview" src="${esc(imgUrl(p.image))}" alt="">` : `<div class="img-preview thumb-sm" id="f-preview" style="width:110px;height:110px;font-size:40px">${esc(p.emoji || '🎁')}</div>`}
-            <div><input type="file" id="f-file" accept="image/*"><br><small id="f-upmsg" style="color:var(--muted)">اختار صورة من جهازك (بتتصغّر تلقائي)</small>
-            ${p.image ? `<br><button type="button" class="btn btn-outline" style="padding:4px 14px;margin-top:6px" id="f-rmimg">حذف الصورة</button>` : ''}</div>
+        <div class="field full"><label>صور المنتج (لحد 6 صور، الأولى هي الرئيسية)</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            ${gallery(p).length ? gallery(p).map((im, i) => `
+              <div style="width:96px;text-align:center">
+                <img class="img-preview" style="width:96px;height:96px;object-fit:cover" src="${esc(imgUrl(im))}" alt="">
+                <div style="font-size:12px;margin:2px 0;color:var(--muted)">${i === 0 ? '⭐ الرئيسية' : ''}</div>
+                ${i ? `<button type="button" class="btn btn-outline" style="padding:2px 8px;font-size:12px" data-main="${i}">اجعلها رئيسية</button>` : ''}
+                <button type="button" class="btn btn-outline" style="padding:2px 8px;font-size:12px;margin-top:3px" data-rmimg="${i}">حذف</button>
+              </div>`).join('') : `<div class="img-preview thumb-sm" style="width:110px;height:110px;font-size:40px">${esc(p.emoji || '🎁')}</div>`}
           </div>
+          <input type="file" id="f-file" accept="image/*" multiple ${gallery(p).length >= 6 ? 'disabled' : ''}><br><small id="f-upmsg" style="color:var(--muted)">اختار صورة أو أكتر من جهازك (بتتصغّر تلقائي)</small>
         </div>
       </div>
       <div class="check-row">
@@ -197,7 +205,7 @@ function bind() {
 
   const np = $('new-product');
   if (np) np.onclick = () => {
-    state.editing = { isNew: true, id: Math.max(0, ...state.products.map(p => p.id)) + 1, name: '', price: '', oldPrice: 0, category: Object.keys(CATEGORIES)[0], emoji: '', image: '', desc: '', featured: false, bestseller: false };
+    state.editing = { isNew: true, id: Math.max(0, ...state.products.map(p => p.id)) + 1, name: '', price: '', oldPrice: 0, category: Object.keys(CATEGORIES)[0], emoji: '', image: '', images: [], desc: '', featured: false, bestseller: false };
     render();
   };
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { state.editing = { ...state.products.find(p => p.id === Number(b.dataset.edit)) }; render(); });
@@ -213,16 +221,24 @@ function bind() {
   if (form) {
     const p = state.editing;
     $('f-cancel').onclick = () => { state.editing = null; render(); };
-    const rm = $('f-rmimg'); if (rm) rm.onclick = () => { collect(); p.image = ''; render(); };
+    const setGallery = list => { p.images = list.slice(0, 6); p.image = p.images[0] || ''; };
+    document.querySelectorAll('[data-rmimg]').forEach(b => b.onclick = () => { collect(); const g = gallery(p); g.splice(Number(b.dataset.rmimg), 1); setGallery(g); render(); });
+    document.querySelectorAll('[data-main]').forEach(b => b.onclick = () => { collect(); const g = gallery(p); const [x] = g.splice(Number(b.dataset.main), 1); g.unshift(x); setGallery(g); render(); });
     $('f-file').onchange = async e => {
-      const file = e.target.files[0]; if (!file) return;
+      const files = [...e.target.files]; if (!files.length) return;
       collect();
-      $('f-upmsg').textContent = 'جاري رفع الصورة...';
-      try {
-        const blob = await shrink(file);
-        const d = await api('POST', '/api/upload', blob, 'image/jpeg');
-        p.image = d.url; render();
-      } catch (x) { $('f-upmsg').textContent = x.message; }
+      const g = gallery(p);
+      let done = 0;
+      for (const file of files) {
+        if (g.length >= 6) { $('f-upmsg').textContent = 'الحد الأقصى 6 صور'; break; }
+        $('f-upmsg').textContent = 'جاري رفع الصورة ' + (done + 1) + ' من ' + files.length + '...';
+        try {
+          const blob = await shrink(file);
+          const d = await api('POST', '/api/upload', blob, 'image/jpeg');
+          g.push(d.url); done++;
+        } catch (x) { $('f-upmsg').textContent = x.message; break; }
+      }
+      setGallery(g); render();
     };
     function collect() {
       p.name = $('f-name').value; p.category = $('f-cat').value; p.emoji = $('f-emoji').value;
@@ -234,7 +250,7 @@ function bind() {
       const err = $('f-err');
       if (p.name.trim().length < 2) return err.textContent = 'اكتب اسم المنتج';
       if (!(Number(p.price) >= 0) || p.price === '') return err.textContent = 'اكتب السعر';
-      const item = { id: p.id, name: p.name.trim(), price: Number(p.price), oldPrice: Number(p.oldPrice) || 0, category: p.category, emoji: p.emoji.trim(), image: p.image, desc: p.desc.trim(), featured: p.featured, bestseller: p.bestseller };
+      const item = { id: p.id, name: p.name.trim(), price: Number(p.price), oldPrice: Number(p.oldPrice) || 0, category: p.category, emoji: p.emoji.trim(), image: p.image, images: gallery(p), desc: p.desc.trim(), featured: p.featured, bestseller: p.bestseller };
       const before = state.products;
       state.products = p.isNew ? [...before, item] : before.map(x => x.id === item.id ? item : x);
       try { await saveProducts(); state.editing = null; render(); flash('تم حفظ المنتج'); }
