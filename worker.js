@@ -14,13 +14,25 @@ const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(bod
 async function sha(s) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))));
 }
+async function ipKey(req, prefix) {
+  const ip = req.headers.get('cf-connecting-ip') || 'x';
+  return prefix + Array.from(await sha(ip)).slice(0, 8).map(n => n.toString(16).padStart(2, '0')).join('');
+}
+// حماية من تخمين الباسورد: 8 محاولات غلط => قفل 15 دقيقة لنفس الجهاز
 async function requireAdmin(req, env) {
   const expected = env.ADMIN_PASSWORD;
   if (!expected) return json({ ok: false, error: 'ADMIN_PASSWORD مش متظبط في Cloudflare' }, 503);
+  const bk = await ipKey(req, 'bf:');
+  const fails = Number(await env.SHOP.get(bk)) || 0;
+  if (fails >= 8) return json({ ok: false, error: 'محاولات كتير غلط. جرّب بعد 15 دقيقة' }, 429);
   const [a, b] = await Promise.all([sha(req.headers.get('x-admin-password') || ''), sha(expected)]);
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff ? json({ ok: false, error: 'الباسورد غلط' }, 401) : null;
+  if (diff) {
+    await env.SHOP.put(bk, String(fails + 1), { expirationTtl: 900 });
+    return json({ ok: false, error: 'الباسورد غلط' }, 401);
+  }
+  return null;
 }
 
 // ----- تنضيف البيانات -----
@@ -106,9 +118,15 @@ async function ordersApi(req, env, url) {
     try {
       let products = null;
       try { products = await env.SHOP.get('products', 'json'); } catch (e) {}
+      const ok = await ipKey(req, 'ol:');
+      const cnt = Number(await env.SHOP.get(ok)) || 0;
+      if (cnt >= 10) return json({ ok: false, error: 'طلبات كتير في وقت قصير. جرّب بعد ساعة أو كلّمنا على واتساب' }, 429);
       const order = cleanOrder(await req.json(), products);
       const exists = await env.SHOP.get(orderKey(order.id));
-      if (!exists) await env.SHOP.put(orderKey(order.id), JSON.stringify(order));
+      if (!exists) {
+        await env.SHOP.put(orderKey(order.id), JSON.stringify(order));
+        await env.SHOP.put(ok, String(cnt + 1), { expirationTtl: 3600 });
+      }
       return json({ ok: true, id: order.id });
     } catch (e) {
       return json({ ok: false, error: e.message }, 400);
@@ -188,8 +206,7 @@ async function reviewsApi(req, env, url) {
       const name = str(b.name, 40), text = str(b.text, 400), stars = Math.round(num(b.stars, 1, 5));
       if (name.length < 2) throw new Error('اكتب اسمك');
       if (text.length < 5) throw new Error('اكتب رأيك (5 حروف على الأقل)');
-      const ip = req.headers.get('cf-connecting-ip') || 'x';
-      const rl = 'rl:' + Array.from(await sha(ip)).slice(0, 8).map(n => n.toString(16)).join('');
+      const rl = await ipKey(req, 'rl:');
       if (await env.SHOP.get(rl)) return json({ ok: false, error: 'تقدر تبعت رأي واحد كل ساعة، شكرًا لك' }, 429);
       const { keys } = await env.SHOP.list({ prefix: 'review:', limit: 300 });
       if (keys.length >= 300) return json({ ok: false, error: 'الآراء كتير دلوقتي، جرّب بعدين' }, 429);
@@ -232,6 +249,18 @@ async function reviewsApi(req, env, url) {
   return json({ ok: false, error: 'method' }, 405);
 }
 
+// ----- هيدرز الأمان للصفحات -----
+function secure(res, url) {
+  const r = new Response(res.body, res);
+  r.headers.set('X-Content-Type-Options', 'nosniff');
+  r.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  r.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  r.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  r.headers.set('Strict-Transport-Security', 'max-age=31536000');
+  if (/^\/admin(\/|\.html|$)/i.test(url.pathname)) { r.headers.set('X-Robots-Tag', 'noindex, nofollow'); r.headers.set('Cache-Control', 'no-store'); }
+  return r;
+}
+
 // ----- نقطة الدخول -----
 export default {
   async fetch(req, env) {
@@ -246,6 +275,6 @@ export default {
     } catch (e) {
       return json({ ok: false, error: 'خطأ في السيرفر' }, 500);
     }
-    return env.ASSETS.fetch(req);          // أي حاجة تانية: صفحات الموقع
+    return secure(await env.ASSETS.fetch(req), url);          // أي حاجة تانية: صفحات الموقع
   }
 };
