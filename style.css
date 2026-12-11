@@ -323,3 +323,5 @@ textarea { resize: vertical; min-height: 90px; }
 /* صور الأقسام في الفلتر */
 .cat-ic { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; }
 .cat-ic img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+
+.feature i.wa-ic { display: block; } .feature i.wa-ic svg { display: block; margin: 0 auto 4px; }
