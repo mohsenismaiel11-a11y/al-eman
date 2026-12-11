@@ -3,11 +3,11 @@ const BRAND = {
   name: 'Al Eman Brand',
   nameAr: 'الإيمان',
   tagline: 'منتجات هاند ميد وهدايا بلمسة خاصة',
-  whatsapp: '201000000000',            // رقم الواتساب بصيغة دولية بدون + (مثال: 201012345678)
-  phone: '01000000000',
+  whatsapp: '201080970235',            // رقم الواتساب بصيغة دولية بدون + (مثال: 201012345678)
+  phone: '01080970235',
   facebook: 'https://facebook.com/',
   instagram: 'https://instagram.com/',
-  logo: 'images/logo.png',            // ضع اللوجو هنا (png)
+  logo: 'images/emy.png',            // ضع اللوجو هنا (png)
   currency: 'ج.م',
   shipping: 50,                        // مصاريف الشحن
   freeShippingFrom: 1000               // الشحن مجاني لو الطلب وصل للمبلغ ده (0 = مفيش شحن مجاني)
