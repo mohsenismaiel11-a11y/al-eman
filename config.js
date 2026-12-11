@@ -15,12 +15,12 @@ const BRAND = {
 
 // الأقسام
 const CATEGORIES = {
-  handmade:    { name: 'هاند ميد',   icon: '🧶', page: 'shop.html?cat=handmade' },
-  gifts:       { name: 'الهدايا',    icon: '🎁', page: 'shop.html?cat=gifts' },
-  accessories: { name: 'إكسسوارات',  icon: '💍', page: 'shop.html?cat=accessories' },
-  home:        { name: 'أدوات منزلية', icon: '🏠', page: 'shop.html?cat=home' },
-  appliances:  { name: 'أجهزة كهربائية', icon: '🔌', page: 'shop.html?cat=appliances' },
-  cosmetics:   { name: 'مستحضرات تجميل', icon: '💄', page: 'shop.html?cat=cosmetics' }
+  handmade:    { name: 'هاند ميد',   icon: '🧶', image: 'images/categories/handmade.jpg', page: 'shop.html?cat=handmade' },
+  gifts:       { name: 'الهدايا',    icon: '🎁', image: 'images/categories/gifts.jpg', page: 'shop.html?cat=gifts' },
+  accessories: { name: 'إكسسوارات',  icon: '💍', image: 'images/categories/accessories.jpg', page: 'shop.html?cat=accessories' },
+  home:        { name: 'أدوات منزلية', icon: '🏠', image: 'images/categories/home.jpg', page: 'shop.html?cat=home' },
+  appliances:  { name: 'أجهزة كهربائية', icon: '🔌', image: 'images/categories/appliances.jpg', page: 'shop.html?cat=appliances' },
+  cosmetics:   { name: 'مستحضرات تجميل', icon: '💄', image: 'images/categories/cosmetics.jpg', page: 'shop.html?cat=cosmetics' }
 };
 
 // آراء العملاء: ضيف رأي حقيقي من عميل بالشكل ده (القسم بيظهر في الصفحة الرئيسية لما تضيف رأي واحد على الأقل)

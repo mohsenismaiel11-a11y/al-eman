@@ -65,7 +65,7 @@ img { max-width: 100%; display: block; }
 .hero .btn-outline:hover { background: #fff; color: var(--main); }
 
 /* ===== الأقسام (كروت) ===== */
-.cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
 .cat-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 16px; text-align: center; transition: .2s; }
 .cat-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 10px 24px rgba(0,0,0,.07); }
 .cat-card .ci { font-size: 44px; }
@@ -299,3 +299,9 @@ textarea { resize: vertical; min-height: 90px; }
   .main-nav { display: none; position: absolute; top: 100%; right: 0; left: 0; background: #fff; flex-direction: column; padding: 10px 16px; border-bottom: 1px solid var(--line); }
   .main-nav.open { display: flex; }
 }
+
+/* صور الأقسام */
+.cat-card:has(img) { padding: 0; overflow: hidden; }
+.cat-card .ci img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.cat-card:has(img) h3 { padding: 12px 8px 14px; margin: 0; }
+@media (max-width: 800px) { .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
