@@ -1,7 +1,7 @@
 // ===== سيرفر المتجر على Cloudflare (طلبات + منتجات + صور + لوحة التحكم) =====
 // الملفات الثابتة (الصفحات) بتتخدم لوحدها. الكود ده بيشتغل بس على الروابط اللي بتبدأ بـ /api/
 
-const CATS = ['handmade', 'gifts', 'accessories'];            // لازم تطابق الأقسام في config.js
+const CATS = ['handmade', 'gifts', 'accessories', 'home', 'appliances', 'cosmetics'];            // لازم تطابق الأقسام في config.js
 const PAYMENTS = ['cod', 'instapay', 'wallet'];
 const STATUSES = ['جديد', 'جاري التجهيز', 'تم الشحن', 'تم التسليم', 'ملغي'];
 
@@ -178,6 +178,60 @@ async function imageApi(url, env) {
   });
 }
 
+// ----- /api/reviews: آراء العملاء (الرأي الجديد بيستنى موافقتك) -----
+const reviewKey = id => 'review:' + id;
+async function reviewsApi(req, env, url) {
+  if (req.method === 'POST') {
+    try {
+      const b = await req.json();
+      if (b.website) return json({ ok: true });                                   // فخ للروبوتات
+      const name = str(b.name, 40), text = str(b.text, 400), stars = Math.round(num(b.stars, 1, 5));
+      if (name.length < 2) throw new Error('اكتب اسمك');
+      if (text.length < 5) throw new Error('اكتب رأيك (5 حروف على الأقل)');
+      const ip = req.headers.get('cf-connecting-ip') || 'x';
+      const rl = 'rl:' + Array.from(await sha(ip)).slice(0, 8).map(n => n.toString(16)).join('');
+      if (await env.SHOP.get(rl)) return json({ ok: false, error: 'تقدر تبعت رأي واحد كل ساعة، شكرًا لك' }, 429);
+      const { keys } = await env.SHOP.list({ prefix: 'review:', limit: 300 });
+      if (keys.length >= 300) return json({ ok: false, error: 'الآراء كتير دلوقتي، جرّب بعدين' }, 429);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await env.SHOP.put(reviewKey(id), JSON.stringify({ id, name, text, stars, date: new Date().toISOString(), approved: false }));
+      await env.SHOP.put(rl, '1', { expirationTtl: 3600 });
+      return json({ ok: true });
+    } catch (e) {
+      return json({ ok: false, error: e.message }, 400);
+    }
+  }
+
+  const all = async () => {
+    const { keys } = await env.SHOP.list({ prefix: 'review:', limit: 300 });
+    const list = (await Promise.all(keys.map(k => env.SHOP.get(k.name, 'json')))).filter(Boolean);
+    return list.sort((a, b) => b.date.localeCompare(a.date));
+  };
+
+  if (req.method === 'GET' && !url.searchParams.get('all')) {                       // الزوار: المقبول بس
+    const list = (await all()).filter(r => r.approved).slice(0, 30).map(({ name, text, stars, date }) => ({ name, text, stars, date }));
+    return json({ ok: true, reviews: list });
+  }
+
+  const bad = await requireAdmin(req, env); if (bad) return bad;
+
+  if (req.method === 'GET') return json({ ok: true, reviews: await all() });
+
+  if (req.method === 'PATCH') {
+    const { id, approved } = await req.json();
+    const r = await env.SHOP.get(reviewKey(String(id)), 'json');
+    if (!r) return json({ ok: false, error: 'الرأي مش موجود' }, 404);
+    r.approved = !!approved;
+    await env.SHOP.put(reviewKey(r.id), JSON.stringify(r));
+    return json({ ok: true, review: r });
+  }
+  if (req.method === 'DELETE') {
+    await env.SHOP.delete(reviewKey(url.searchParams.get('id') || ''));
+    return json({ ok: true });
+  }
+  return json({ ok: false, error: 'method' }, 405);
+}
+
 // ----- نقطة الدخول -----
 export default {
   async fetch(req, env) {
@@ -185,6 +239,7 @@ export default {
     try {
       if (url.pathname === '/api/products') return await productsApi(req, env);
       if (url.pathname === '/api/orders') return await ordersApi(req, env, url);
+      if (url.pathname === '/api/reviews') return await reviewsApi(req, env, url);
       if (url.pathname === '/api/upload') return await uploadApi(req, env);
       if (url.pathname.startsWith('/api/image/')) return await imageApi(url, env);
       if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);

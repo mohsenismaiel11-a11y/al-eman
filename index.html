@@ -43,6 +43,21 @@
     <h2 class="section-title">آراء عملائنا</h2>
     <p class="section-sub">كلام عملائنا عننا</p>
     <div class="reviews" id="reviews"></div>
+    <form class="review-form" id="review-form">
+      <h3>شاركنا رأيك</h3>
+      <input type="text" name="name" placeholder="اسمك" maxlength="40" required>
+      <div class="star-pick" id="star-pick">
+        <input type="radio" name="stars" id="s5" value="5" checked><label for="s5">★</label>
+        <input type="radio" name="stars" id="s4" value="4"><label for="s4">★</label>
+        <input type="radio" name="stars" id="s3" value="3"><label for="s3">★</label>
+        <input type="radio" name="stars" id="s2" value="2"><label for="s2">★</label>
+        <input type="radio" name="stars" id="s1" value="1"><label for="s1">★</label>
+      </div>
+      <textarea name="text" placeholder="اكتب رأيك في المنتجات أو الخدمة..." maxlength="400" required></textarea>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <button class="btn" type="submit">إرسال الرأي</button>
+      <p id="review-msg" class="review-msg"></p>
+    </form>
   </section>
 
   <section class="about-strip section">

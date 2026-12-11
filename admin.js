@@ -2,7 +2,7 @@
 const app = document.getElementById('app');
 const STATUSES = ['جديد', 'جاري التجهيز', 'تم الشحن', 'تم التسليم', 'ملغي'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const state = { pw: '', tab: 'dash', orders: [], products: [], editing: null, msg: null, openOrder: '', statusFilter: '' };
+const state = { pw: '', tab: 'dash', orders: [], products: [], reviews: [], editing: null, msg: null, openOrder: '', statusFilter: '' };
 try { state.pw = sessionStorage.getItem('adminPw') || ''; } catch (e) {}
 
 async function api(method, path, body, raw) {
@@ -21,6 +21,7 @@ function flash(text, err) { state.msg = { text, err }; render(); setTimeout(() =
 async function loadAll() {
   const [o, p] = await Promise.all([api('GET', '/api/orders'), fetch('/api/products', { cache: 'no-store' }).then(r => r.json())]);
   state.orders = o.orders;
+  try { state.reviews = (await api('GET', '/api/reviews?all=1')).reviews; } catch (e) { state.reviews = []; }
   state.products = Array.isArray(p.products) ? p.products : PRODUCTS.map(x => ({ ...x }));   // أول مرة: منتجات products.js
 }
 
@@ -100,6 +101,20 @@ function ordersView() {
     ${ordersTable(list, true)}`;
 }
 
+function reviewsView() {
+  if (!state.reviews.length) return `<div class="empty">لسه مفيش آراء من العملاء.</div>`;
+  return `<div class="table-scroll"><table class="tbl">
+    <thead><tr><th>العميل</th><th>التقييم</th><th>الرأي</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>${state.reviews.map(r => `<tr>
+      <td>${esc(r.name)}<br><small>${new Date(r.date).toLocaleDateString('ar-EG')}</small></td>
+      <td style="color:#f5a623">${'★'.repeat(r.stars)}</td>
+      <td style="max-width:320px;white-space:normal">${esc(r.text)}</td>
+      <td><span class="pill ${r.approved ? '' : 'warn'}">${r.approved ? 'ظاهر في الموقع' : 'مستني موافقتك'}</span></td>
+      <td><button class="btn ${r.approved ? 'btn-outline' : ''}" style="padding:6px 14px" data-rev-ok="${esc(r.id)}" data-val="${r.approved ? 0 : 1}">${r.approved ? 'إخفاء' : 'قبول ونشر'}</button>
+          <button class="btn btn-danger" style="padding:6px 14px" data-rev-del="${esc(r.id)}">حذف</button></td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+
 function productsView() {
   if (state.editing) return productForm(state.editing);
   return `
@@ -159,7 +174,7 @@ function productForm(p) {
 
 function render() {
   if (!state.pw) return loginView();
-  const tabs = [['dash', 'الملخص'], ['orders', 'الطلبات'], ['products', 'المنتجات']];
+  const tabs = [['dash', 'الملخص'], ['orders', 'الطلبات'], ['products', 'المنتجات'], ['reviews', 'الآراء']];
   app.innerHTML = `
     <div class="admin-top"><div class="in">
       <img class="brand-logo" src="${BRAND.logo}" alt="" onerror="this.style.display='none'">
@@ -169,9 +184,9 @@ function render() {
     </div></div>
     <div class="admin-wrap">
       ${state.msg ? `<div class="admin-msg ${state.msg.err ? 'err' : ''}">${esc(state.msg.text)}</div>` : ''}
-      <div class="admin-tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${t}${k === 'orders' && state.orders.some(o => o.status === 'جديد') ? ' •' : ''}</button>`).join('')}
+      <div class="admin-tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${t}${k === 'orders' && state.orders.some(o => o.status === 'جديد') ? ' •' : ''}${k === 'reviews' && state.reviews.some(r => !r.approved) ? ' •' : ''}</button>`).join('')}
         <button id="refresh">تحديث ↻</button></div>
-      ${state.tab === 'dash' ? dashView() : state.tab === 'orders' ? ordersView() : productsView()}
+      ${state.tab === 'dash' ? dashView() : state.tab === 'orders' ? ordersView() : state.tab === 'reviews' ? reviewsView() : productsView()}
     </div>`;
   bind();
 }
@@ -194,6 +209,13 @@ function bind() {
       state.orders.find(o => o.id === sel.dataset.status).status = sel.value;
       flash('تم تغيير حالة الطلب');
     } catch (e) { flash(e.message, true); }
+  });
+  document.querySelectorAll('[data-rev-ok]').forEach(b => b.onclick = async () => {
+    try { await api('PATCH', '/api/reviews', { id: b.dataset.revOk, approved: b.dataset.val === '1' }); state.reviews.find(r => r.id === b.dataset.revOk).approved = b.dataset.val === '1'; flash(b.dataset.val === '1' ? 'تم نشر الرأي' : 'تم إخفاء الرأي'); } catch (e) { flash(e.message, true); }
+  });
+  document.querySelectorAll('[data-rev-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('حذف الرأي نهائيًا؟')) return;
+    try { await api('DELETE', '/api/reviews?id=' + encodeURIComponent(b.dataset.revDel)); state.reviews = state.reviews.filter(r => r.id !== b.dataset.revDel); flash('تم حذف الرأي'); } catch (e) { flash(e.message, true); }
   });
   document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { state.openOrder = state.openOrder === b.dataset.toggle ? '' : b.dataset.toggle; render(); });
   document.querySelectorAll('[data-del-order]').forEach(b => b.onclick = async () => {
