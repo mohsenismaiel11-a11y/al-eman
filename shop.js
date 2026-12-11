@@ -6,7 +6,7 @@ whenProducts(function () {
 
   // تطبيع النص العربي علشان البحث يلاقي حتى لو اختلفت الهمزة أو التاء المربوطة
   const norm = s => String(s).toLowerCase()
-    .replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+    .replace(/[ً-ْ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
 
   const state = { q: params.get('q') || '', cats: fixedCat ? [fixedCat] : Object.keys(CATEGORIES), min: '', max: '', sort: 'new' };
 
@@ -19,7 +19,7 @@ whenProducts(function () {
   $('q').value = state.q;
 
   $('cat-checks').innerHTML = Object.entries(CATEGORIES).map(([k, c]) =>
-    `<label class="check"><input type="checkbox" value="${k}" checked> ${c.icon} ${c.name}</label>`).join('');
+    `<label class="check"><input type="checkbox" value="${k}" checked> <span class="cat-ic">${c.image ? `<img src="${c.image}" alt="" onerror="this.parentNode.textContent='${c.icon}'">` : c.icon}</span> ${c.name}</label>`).join('');
 
   function render() {
     let list = PRODUCTS.filter(p => state.cats.includes(p.category));
