@@ -305,3 +305,21 @@ textarea { resize: vertical; min-height: 90px; }
 .cat-card .ci img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .cat-card:has(img) h3 { padding: 12px 8px 14px; margin: 0; }
 @media (max-width: 800px) { .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+
+/* صورة صفحة من نحن */
+.about-art:has(img) { padding: 0; overflow: hidden; }
+.about-art img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* صور كروت من نحن */
+.value-card i:has(img) { display: block; font-style: normal; }
+.value-card i img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; margin-bottom: 8px; }
+
+/* صور الصفحة الرئيسية */
+.hero-art:has(img) { filter: none; }
+.hero-art img { width: 100%; max-height: 360px; object-fit: contain; display: block; filter: drop-shadow(0 10px 20px rgba(0,0,0,.25)); }
+.feature i:has(img) { display: inline-block; }
+.feature i img { width: 84px; height: 84px; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 4px; border: 3px solid var(--line); }
+
+/* صور الأقسام في الفلتر */
+.cat-ic { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; }
+.cat-ic img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
