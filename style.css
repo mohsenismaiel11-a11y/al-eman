@@ -359,3 +359,8 @@ textarea { resize: vertical; min-height: 90px; }
 .lightbox { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.85); align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
 .lightbox.on { display: flex; }
 .lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+
+/* كارت آراء العملاء: بعرض الصف كله */
+.cat-card.cat-wide { grid-column: 1 / -1; }
+.cat-card.cat-wide .ci img { aspect-ratio: 16 / 5; }
+.cat-card.cat-wide:not(:has(img)) .ci { font-size: 48px; }
